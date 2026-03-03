@@ -1,0 +1,16 @@
+:root {
+  --sp-page-bg: #f7f8fb;
+}
+
+body {
+  background: var(--sp-page-bg);
+}
+
+.card {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
+}
+
+.navbar {
+  backdrop-filter: saturate(180%) blur(8px);
+}

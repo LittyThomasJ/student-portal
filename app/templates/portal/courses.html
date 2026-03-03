@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Courses · Student Portal{% endblock %}
+
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h1 class="h3 mb-1">Courses</h1>
+      <div class="text-muted">Enroll in courses for your semester.</div>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('portal.dashboard') }}">Back to dashboard</a>
+  </div>
+
+  {% if courses %}
+    <div class="row g-3">
+      {% for course in courses %}
+        <div class="col-12 col-lg-6">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                  <div class="badge text-bg-light border mb-2">{{ course.code }}</div>
+                  <h2 class="h5 mb-1">{{ course.title }}</h2>
+                  {% if course.description %}<div class="text-muted">{{ course.description }}</div>{% endif %}
+                </div>
+                <div class="text-end">
+                  {% if course.id in enrolled_ids %}
+                    <form method="post" action="{{ url_for('portal.unenroll', course_id=course.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button class="btn btn-outline-warning btn-sm" type="submit">Unenroll</button>
+                    </form>
+                  {% else %}
+                    <form method="post" action="{{ url_for('portal.enroll', course_id=course.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button class="btn btn-primary btn-sm" type="submit">Enroll</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">No courses found. Run <code>flask seed</code> to add sample courses.</div>
+  {% endif %}
+{% endblock %}

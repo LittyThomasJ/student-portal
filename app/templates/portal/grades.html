@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Grades · Student Portal{% endblock %}
+
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h1 class="h3 mb-1">Grades</h1>
+      <div class="text-muted">Grades for your enrolled courses.</div>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('portal.dashboard') }}">Back to dashboard</a>
+  </div>
+
+  {% if course_rows %}
+    <div class="card shadow-sm">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th style="width: 10rem;">Code</th>
+              <th>Course</th>
+              <th class="text-end" style="width: 8rem;">Score</th>
+              <th class="text-end" style="width: 8rem;">Letter</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for course, grade in course_rows %}
+              <tr>
+                <td><span class="badge text-bg-light border">{{ course.code }}</span></td>
+                <td>
+                  <div class="fw-semibold">{{ course.title }}</div>
+                  {% if course.description %}<div class="text-muted small">{{ course.description }}</div>{% endif %}
+                </td>
+                <td class="text-end">{{ grade.score if grade and grade.score is not none else "-" }}</td>
+                <td class="text-end">{{ grade.letter if grade and grade.letter else "-" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-info">No enrollments yet. Go to <a href="{{ url_for('portal.courses') }}">Courses</a> to enroll.</div>
+  {% endif %}
+{% endblock %}

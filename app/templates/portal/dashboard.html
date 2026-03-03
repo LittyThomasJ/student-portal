@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard · Student Portal{% endblock %}
+
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h1 class="h3 mb-1">Dashboard</h1>
+      <div class="text-muted">Your enrolled courses and recent grades.</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="{{ url_for('portal.courses') }}">Browse courses</a>
+      <a class="btn btn-primary" href="{{ url_for('portal.grades') }}">View grades</a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Enrolled courses</h2>
+          {% if courses %}
+            <div class="list-group list-group-flush">
+              {% for course in courses %}
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="fw-semibold">{{ course.code }} · {{ course.title }}</div>
+                    {% if course.description %}<div class="text-muted small">{{ course.description }}</div>{% endif %}
+                  </div>
+                  <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('portal.grades') }}">Grades</a>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-muted">You’re not enrolled in any courses yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Recent grades</h2>
+          {% if recent_grade_rows %}
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Course</th>
+                    <th class="text-end">Score</th>
+                    <th class="text-end">Letter</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for course, g in recent_grade_rows %}
+                    <tr>
+                      <td>{{ course.code }}</td>
+                      <td class="text-end">{{ g.score if g.score is not none else "-" }}</td>
+                      <td class="text-end">{{ g.letter if g.letter else "-" }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="text-muted">No grades yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
