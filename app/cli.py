@@ -8,9 +8,16 @@ from app.models import Course
 
 
 def register_cli(app: Flask) -> None:
+    """
+    Registers custom Flask CLI commands with the main application object.
+    These commands can be run via the `flask <command>` console interface.
+    """
     @app.cli.command("seed")
     def seed():
-        """Seed the database with sample courses."""
+        """
+        Seed the database with sample courses.
+        This provides a starting catalog of 4 basic courses for new deployments or development environments.
+        """
         courses = [
             ("CS101", "Intro to Computer Science", "Foundations of programming and problem-solving."),
             ("MATH201", "Calculus I", "Limits, derivatives, and integrals with applications."),

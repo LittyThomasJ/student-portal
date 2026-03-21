@@ -1,62 +1,75 @@
+"""
+Authentication Blueprint.
+Handles user registration, login, logout, and retrieving current user session data.
+"""
 from __future__ import annotations
 
-from flask import flash, redirect, render_template, request, url_for
+from flask import jsonify, request
 from flask_login import current_user, login_user, logout_user
 
 from app.auth import auth_bp
 from app.extensions import db
-from app.forms import LoginForm, RegisterForm
 from app.models import User
 
 
-@auth_bp.get("/register")
-@auth_bp.post("/register")
+@auth_bp.get("/api/me")
+def me():
+    """Returns the authenticated user's profile details if a valid session exists."""
+    if current_user.is_authenticated:
+        return jsonify({"user": {"id": current_user.id, "name": current_user.name, "email": current_user.email}})
+    return jsonify({"user": None}), 401
+
+
+@auth_bp.post("/api/register")
 def register():
+    """Registers a new user account, hashes their password, and logs them in automatically."""
     if current_user.is_authenticated:
-        return redirect(url_for("portal.dashboard"))
+        return jsonify({"message": "Already logged in"}), 400
 
-    form = RegisterForm()
-    if form.validate_on_submit():
-        existing = db.session.execute(db.select(User).where(User.email == form.email.data)).scalar_one_or_none()
-        if existing:
-            flash("Email is already registered.", "danger")
-            return render_template("auth/register.html", form=form)
+    data = request.get_json() or {}
+    name = data.get("name")
+    email = data.get("email")
+    password = data.get("password")
 
-        user = User(name=form.name.data, email=form.email.data)
-        user.set_password(form.password.data)
-        db.session.add(user)
-        db.session.commit()
+    if not name or not email or not password:
+        return jsonify({"message": "Name, email, and password are required"}), 400
 
-        login_user(user)
-        flash("Welcome! Your account has been created.", "success")
-        return redirect(url_for("portal.dashboard"))
+    existing = db.session.execute(db.select(User).where(User.email == email)).scalar_one_or_none()
+    if existing:
+        return jsonify({"message": "Email is already registered"}), 400
 
-    return render_template("auth/register.html", form=form)
+    user = User(name=name, email=email)
+    user.set_password(password)
+    db.session.add(user)
+    db.session.commit()
+
+    login_user(user)
+    return jsonify({"message": "Account created successfully", "user": {"id": user.id, "name": user.name, "email": user.email}})
 
 
-@auth_bp.get("/login")
-@auth_bp.post("/login")
+@auth_bp.post("/api/login")
 def login():
+    """Validates user credentials and creates a secure login session."""
     if current_user.is_authenticated:
-        return redirect(url_for("portal.dashboard"))
+        return jsonify({"message": "Already logged in", "user": {"id": current_user.id, "name": current_user.name, "email": current_user.email}})
 
-    form = LoginForm()
-    if form.validate_on_submit():
-        user = db.session.execute(db.select(User).where(User.email == form.email.data)).scalar_one_or_none()
-        if not user or not user.check_password(form.password.data):
-            flash("Invalid email or password.", "danger")
-            return render_template("auth/login.html", form=form)
+    data = request.get_json() or {}
+    email = data.get("email")
+    password = data.get("password")
 
-        login_user(user)
-        flash("Signed in successfully.", "success")
-        next_url = request.args.get("next")
-        return redirect(next_url or url_for("portal.dashboard"))
+    if not email or not password:
+        return jsonify({"message": "Email and password are required"}), 400
 
-    return render_template("auth/login.html", form=form)
+    user = db.session.execute(db.select(User).where(User.email == email)).scalar_one_or_none()
+    if not user or not user.check_password(password):
+        return jsonify({"message": "Invalid email or password"}), 401
+
+    login_user(user)
+    return jsonify({"message": "Signed in successfully", "user": {"id": user.id, "name": user.name, "email": user.email}})
 
 
-@auth_bp.post("/logout")
+@auth_bp.post("/api/logout")
 def logout():
+    """Clears the user's active login session."""
     logout_user()
-    flash("Signed out.", "info")
-    return redirect(url_for("auth.login"))
+    return jsonify({"message": "Signed out successfully"})

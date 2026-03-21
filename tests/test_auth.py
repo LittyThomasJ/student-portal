@@ -7,6 +7,7 @@ from app.models import User
 
 
 class AuthTests(unittest.TestCase):
+    """Test suite for authentication-related functionality, including registration, login, and logout."""
     def setUp(self):
         self.app = create_app(TestConfig)
         self.ctx = self.app.app_context()
@@ -20,6 +21,7 @@ class AuthTests(unittest.TestCase):
         self.ctx.pop()
 
     def test_register_creates_user_and_logs_in(self):
+        """Test that a new user can register successfully and is automatically logged in."""
         resp = self.client.post(
             "/auth/register",
             data={
@@ -38,6 +40,7 @@ class AuthTests(unittest.TestCase):
         self.assertEqual(dash.status_code, 200)
 
     def test_register_duplicate_email_shows_error(self):
+        """Test that registering with an already existing email returns an error message."""
         u = User(name="Existing", email="test@example.com")
         u.set_password("password123")
         db.session.add(u)
@@ -56,6 +59,7 @@ class AuthTests(unittest.TestCase):
         self.assertIn(b"already registered", resp.data.lower())
 
     def test_login_success_and_failure(self):
+        """Test both successful login with correct credentials and failed login with incorrect credentials."""
         u = User(name="Test User", email="test@example.com")
         u.set_password("password123")
         db.session.add(u)
@@ -77,6 +81,7 @@ class AuthTests(unittest.TestCase):
         self.assertIn(b"dashboard", ok.data.lower())
 
     def test_logout(self):
+        """Test that an authenticated user can securely log out of the system."""
         resp = self.client.post(
             "/auth/register",
             data={

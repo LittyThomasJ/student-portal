@@ -1,3 +1,7 @@
+"""
+Database models for the Student Portal.
+Defines the schema and ORM mappings for Users, Courses, Enrollments, and Grades.
+"""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -9,6 +13,10 @@ from app.extensions import db, login_manager
 
 
 class Enrollment(db.Model):
+    """
+    Represents a student's enrollment in a specific course.
+    Acts as an association table linking Users and Courses.
+    """
     __tablename__ = "enrollments"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -20,6 +28,10 @@ class Enrollment(db.Model):
 
 
 class Grade(db.Model):
+    """
+    Stores academic grades for a student in a specific course.
+    Links a User to a Course with a numerical score and letter grade.
+    """
     __tablename__ = "grades"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -33,6 +45,10 @@ class Grade(db.Model):
 
 
 class User(UserMixin, db.Model):
+    """
+    Represents an authenticated user (student) in the system.
+    Stores credentials and provides password hashing and verification.
+    """
     __tablename__ = "users"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -51,6 +67,9 @@ class User(UserMixin, db.Model):
 
 
 class Course(db.Model):
+    """
+    Represents an academic course offered in the portal catalog.
+    """
     __tablename__ = "courses"
 
     id = db.Column(db.Integer, primary_key=True)
