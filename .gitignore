@@ -1,18 +1,47 @@
+# =========================
+# Python & Flask (Backend)
+# =========================
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
 
+# Virtual Environments
 .venv/
 venv/
 ENV/
+env/
 
+# Testing & Type Checking
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+selenium_screenshots/
+
+# Flask Instance folder (for SQLite DB and local config)
 instance/
-.env
 
+# =========================
+# Node & React (Frontend)
+# =========================
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# npm/yarn/pnpm logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# General / OS 
+# =========================
+.env
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
-
-selenium_screenshots/
